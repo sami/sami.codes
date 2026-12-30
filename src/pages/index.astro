@@ -11,34 +11,53 @@ const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3)
 
-const apps = [
+const groups = [
   {
-    name: 'TamamDone',
-    description:
-      'Plans your day around the five prayers. I am still building this one.',
-    domain: 'tamamdone.com',
-    icon: 'tabler:checklist',
+    id: 'apps',
+    heading: "Apps I've made",
+    wide: true,
+    items: [
+      {
+        name: 'Driving Test Hero',
+        description:
+          'Free help for learner drivers, with theory practice, test routes and test date swaps.',
+        domain: 'drivingtesthero.co.uk',
+        icon: 'tabler:steering-wheel',
+      },
+      {
+        name: 'Alif Treehouse',
+        description:
+          'Arabic for children at home, one level at a time. The alphabet is free.',
+        domain: 'aliftreehouse.com',
+        icon: 'tabler:alphabet-arabic',
+      },
+    ],
   },
   {
-    name: 'Driving Test Hero',
-    description:
-      'Free help for learner drivers, with theory practice, test routes and test date swaps.',
-    domain: 'drivingtesthero.co.uk',
-    icon: 'tabler:steering-wheel',
+    id: 'free',
+    heading: 'Shared freely',
+    items: [
+      {
+        name: 'Ramadan Checklist',
+        description:
+          'A Ramadan planner for your phone or on paper. Free for anyone to use.',
+        domain: 'ramadanchecklist.com',
+        icon: 'tabler:moon-stars',
+      },
+    ],
   },
   {
-    name: 'Alif Treehouse',
-    description:
-      'Arabic for children at home, one level at a time. The alphabet is free.',
-    domain: 'aliftreehouse.com',
-    icon: 'tabler:alphabet-arabic',
-  },
-  {
-    name: 'Ramadan Checklist',
-    description:
-      'A free Ramadan planner for your phone or on paper. Works offline.',
-    domain: 'ramadanchecklist.com',
-    icon: 'tabler:moon-stars',
+    id: 'works',
+    heading: 'In the works',
+    items: [
+      {
+        name: 'TamamDone',
+        description:
+          'An app to plan your day around the five prayers. Not ready yet.',
+        domain: 'tamamdone.com',
+        icon: 'tabler:checklist',
+      },
+    ],
   },
 ]
 ---
@@ -85,39 +104,51 @@ const apps = [
   </section>
 
   <!-- Apps -->
-  <section aria-labelledby="apps-heading" class="w-full">
-    <h2
-      id="apps-heading"
-      class="text-xs uppercase tracking-widest font-bold mb-6 font-mono text-brand"
-    >
-      Apps I've made
-    </h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {
-        apps.map((app) => (
-          <a
-            href={`https://${app.domain}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="block group h-full"
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-12">
+    {
+      groups.map((group) => (
+        <section
+          aria-labelledby={`${group.id}-heading`}
+          class:list={['flex flex-col', group.wide && 'md:col-span-2']}
+        >
+          <h2
+            id={`${group.id}-heading`}
+            class="text-xs uppercase tracking-widest font-bold mb-6 font-mono text-brand"
           >
-            <div class="tech-card rounded-lg p-6 h-full flex bg-surface border border-brand/20 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/20 gap-4">
-              <Icon name={app.icon} class="w-8 h-8 shrink-0 text-brand" />
-              <div class="flex flex-col">
-                <h3 class="text-lg font-bold mb-2 group-hover:underline text-text-primary">
-                  {app.name}
-                </h3>
-                <p class="text-sm mb-4 text-text-secondary flex-grow">
-                  {app.description}
-                </p>
-                <div class="font-mono text-xs text-brand">{app.domain} ↗</div>
-              </div>
-            </div>
-          </a>
-        ))
-      }
-    </div>
-  </section>
+            {group.heading}
+          </h2>
+          <div
+            class:list={[
+              'grid grid-cols-1 gap-6 flex-grow',
+              group.wide && 'md:grid-cols-2',
+            ]}
+          >
+            {group.items.map((item) => (
+              <a
+                href={`https://${item.domain}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="block group h-full"
+              >
+                <div class="tech-card rounded-lg p-6 h-full flex bg-surface border border-brand/20 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/20 gap-4">
+                  <Icon name={item.icon} class="w-8 h-8 shrink-0 text-brand" />
+                  <div class="flex flex-col">
+                    <h3 class="text-lg font-bold mb-2 group-hover:underline text-text-primary">
+                      {item.name}
+                    </h3>
+                    <p class="text-sm mb-4 text-text-secondary flex-grow">
+                      {item.description}
+                    </p>
+                    <div class="font-mono text-xs text-brand">{item.domain} ↗</div>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
 
   <!-- Notes -->
   <section aria-labelledby="notes-heading" class="w-full">
