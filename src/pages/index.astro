@@ -1,63 +1,29 @@
 ---
-import { getCollection } from 'astro:content'
-import { Icon } from 'astro-icon/components'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Hero from '../components/Hero.astro'
 import SocialLinks from '../components/SocialLinks.astro'
 import JumpGame from '../components/JumpGame.astro'
 
-const posts = (await getCollection('blog'))
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3)
-
-const groups = [
+const apps = [
   {
-    id: 'apps',
-    heading: "Apps I've made",
-    wide: true,
-    items: [
-      {
-        name: 'Driving Test Hero',
-        description:
-          'Free help for learner drivers, with theory practice, test routes and test date swaps.',
-        domain: 'drivingtesthero.co.uk',
-        icon: 'tabler:steering-wheel',
-      },
-      {
-        name: 'Alif Treehouse',
-        description:
-          'Arabic for children at home, one level at a time. The alphabet is free.',
-        domain: 'aliftreehouse.com',
-        icon: 'tabler:alphabet-arabic',
-      },
-    ],
+    name: 'Ramadan Checklist',
+    description: 'Plan your Ramadan day by day, on your phone or on paper. Free.',
+    domain: 'ramadanchecklist.com',
+    logo: '/logos/ramadan-checklist.png',
   },
   {
-    id: 'free',
-    heading: 'Shared freely',
-    items: [
-      {
-        name: 'Ramadan Checklist',
-        description:
-          'A Ramadan planner for your phone or on paper. Free for anyone to use.',
-        domain: 'ramadanchecklist.com',
-        icon: 'tabler:moon-stars',
-      },
-    ],
+    name: 'Driving Test Hero',
+    description:
+      'Learning to drive? Practise your theory, see test routes and swap your test date.',
+    domain: 'drivingtesthero.co.uk',
+    logo: '/logos/driving-test-hero.png',
   },
   {
-    id: 'works',
-    heading: 'In the works',
-    items: [
-      {
-        name: 'TamamDone',
-        description:
-          'An app to plan your day around the five prayers. Not ready yet.',
-        domain: 'tamamdone.com',
-        icon: 'tabler:checklist',
-      },
-    ],
+    name: 'Alif Treehouse',
+    description:
+      'Help your child learn Arabic at home, starting with the alphabet.',
+    domain: 'aliftreehouse.com',
+    logo: '/logos/alif-treehouse.png',
   },
 ]
 ---
@@ -72,7 +38,7 @@ const groups = [
       id="business-heading"
       class="text-xs uppercase tracking-widest font-bold mb-6 font-mono text-brand"
     >
-      My business
+      Need a website?
     </h2>
     <a
       href="https://noorlabs.com"
@@ -83,9 +49,12 @@ const groups = [
       <div
         class="tech-card rounded-lg p-6 h-full flex bg-surface border border-brand/20 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/20 flex-col sm:flex-row gap-6 sm:items-center"
       >
-        <Icon
-          name="tabler:building-store"
-          class="w-12 h-12 shrink-0 text-brand"
+        <img
+          src="/logos/noor-labs.svg"
+          alt=""
+          width="64"
+          height="64"
+          class="w-16 h-16 shrink-0 rounded-2xl"
         />
         <div class="flex-grow">
           <h3
@@ -94,8 +63,8 @@ const groups = [
             Noor Labs
           </h3>
           <p class="text-text-secondary">
-            Websites, online ordering and bookings for local businesses in the
-            UK.
+            I build websites, online ordering and bookings for local businesses
+            across the UK.
           </p>
         </div>
         <div class="font-mono text-xs text-brand shrink-0">noorlabs.com ↗</div>
@@ -104,94 +73,63 @@ const groups = [
   </section>
 
   <!-- Apps -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-12">
-    {
-      groups.map((group) => (
-        <section
-          aria-labelledby={`${group.id}-heading`}
-          class:list={['flex flex-col', group.wide && 'md:col-span-2']}
-        >
-          <h2
-            id={`${group.id}-heading`}
-            class="text-xs uppercase tracking-widest font-bold mb-6 font-mono text-brand"
-          >
-            {group.heading}
-          </h2>
-          <div
-            class:list={[
-              'grid grid-cols-1 gap-6 flex-grow',
-              group.wide && 'md:grid-cols-2',
-            ]}
-          >
-            {group.items.map((item) => (
-              <a
-                href={`https://${item.domain}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="block group h-full"
-              >
-                <div class="tech-card rounded-lg p-6 h-full flex bg-surface border border-brand/20 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/20 gap-4">
-                  <Icon name={item.icon} class="w-8 h-8 shrink-0 text-brand" />
-                  <div class="flex flex-col">
-                    <h3 class="text-lg font-bold mb-2 group-hover:underline text-text-primary">
-                      {item.name}
-                    </h3>
-                    <p class="text-sm mb-4 text-text-secondary flex-grow">
-                      {item.description}
-                    </p>
-                    <div class="font-mono text-xs text-brand">{item.domain} ↗</div>
-                  </div>
-                </div>
-              </a>
-            ))}
-          </div>
-        </section>
-      ))
-    }
-  </div>
-
-  <!-- Notes -->
-  <section aria-labelledby="notes-heading" class="w-full">
-    <div class="flex items-center justify-between mb-2">
-      <h2
-        id="notes-heading"
-        class="text-xs uppercase tracking-widest font-bold font-mono text-brand"
-      >
-        Notes
-      </h2>
-      <a
-        href="/blog"
-        class="text-xs font-mono text-text-secondary hover:text-brand transition-colors"
-      >
-        All notes ↗
-      </a>
-    </div>
-    <ul class="list-none p-0 m-0" role="list">
+  <section aria-labelledby="apps-heading" class="w-full">
+    <h2
+      id="apps-heading"
+      class="text-xs uppercase tracking-widest font-bold mb-6 font-mono text-brand"
+    >
+      Things I've made
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       {
-        posts.map((post) => (
-          <li>
-            <a
-              href={`/blog/${post.slug}`}
-              class="group flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6 py-3"
-            >
-              <span class="font-bold text-text-primary group-hover:underline">
-                {post.data.title}
-              </span>
-              <time
-                datetime={post.data.pubDate.toISOString()}
-                class="text-xs font-mono text-text-secondary shrink-0"
-              >
-                {post.data.pubDate.toLocaleDateString('en-GB', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </time>
-            </a>
-          </li>
+        apps.map((app) => (
+          <a
+            href={`https://${app.domain}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block group h-full"
+          >
+            <div class="tech-card rounded-lg p-6 h-full flex flex-col bg-surface border border-brand/20 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/20">
+              <img
+                src={app.logo}
+                alt=""
+                width="56"
+                height="56"
+                loading="lazy"
+                class="w-14 h-14 mb-4 rounded-xl"
+              />
+              <h3 class="text-lg font-bold mb-2 group-hover:underline text-text-primary">
+                {app.name}
+              </h3>
+              <p class="text-sm mb-4 text-text-secondary flex-grow">
+                {app.description}
+              </p>
+              <div class="font-mono text-xs text-brand">{app.domain} ↗</div>
+            </div>
+          </a>
         ))
       }
-    </ul>
+    </div>
+    <div class="mt-8 flex items-center gap-4">
+      <img
+        src="/logos/tamamdone.svg"
+        alt=""
+        width="40"
+        height="40"
+        loading="lazy"
+        class="w-10 h-10 shrink-0 rounded-lg"
+      />
+    <p class="text-text-secondary">
+      Next is <strong class="text-text-primary">TamamDone</strong>, a planner
+      that fits your day around the five prayers. <a
+        href="https://tamamdone.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-brand underline underline-offset-4 hover:no-underline"
+        >Hear when it opens</a
+      >
+    </p>
+    </div>
   </section>
 
   <JumpGame />
