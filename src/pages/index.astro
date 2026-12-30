@@ -4,7 +4,6 @@ import { Icon } from 'astro-icon/components'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Hero from '../components/Hero.astro'
 import SocialLinks from '../components/SocialLinks.astro'
-import TechStack from '../components/TechStack.astro'
 import JumpGame from '../components/JumpGame.astro'
 
 const posts = (await getCollection('blog'))
@@ -12,19 +11,11 @@ const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3)
 
-const projects = [
-  {
-    name: 'Noor Labs',
-    description:
-      'My business. Websites, online ordering and bookings for local businesses in the UK.',
-    domain: 'noorlabs.com',
-    icon: 'tabler:building-store',
-    wide: true,
-  },
+const apps = [
   {
     name: 'TamamDone',
     description:
-      'An app that plans your day around the five prayers. Still being built.',
+      'Plans your day around the five prayers. I am still building this one.',
     domain: 'tamamdone.com',
     icon: 'tabler:checklist',
   },
@@ -55,106 +46,121 @@ const projects = [
 <BaseLayout title="Home" isHomepage>
   <Hero />
   <SocialLinks />
-  <TechStack />
 
-  <!-- Projects -->
-  <section aria-labelledby="projects-heading" class="w-full">
+  <!-- Noor Labs -->
+  <section aria-labelledby="business-heading" class="w-full">
     <h2
-      id="projects-heading"
+      id="business-heading"
       class="text-xs uppercase tracking-widest font-bold mb-6 font-mono text-brand"
     >
-      Output
+      My business
     </h2>
+    <a
+      href="https://noorlabs.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="block group"
+    >
+      <div
+        class="tech-card rounded-lg p-6 h-full flex bg-surface border border-brand/20 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/20 flex-col sm:flex-row gap-6 sm:items-center"
+      >
+        <Icon
+          name="tabler:building-store"
+          class="w-12 h-12 shrink-0 text-brand"
+        />
+        <div class="flex-grow">
+          <h3
+            class="text-2xl font-bold mb-2 group-hover:underline text-text-primary"
+          >
+            Noor Labs
+          </h3>
+          <p class="text-text-secondary">
+            Websites, online ordering and bookings for local businesses in the
+            UK.
+          </p>
+        </div>
+        <div class="font-mono text-xs text-brand shrink-0">noorlabs.com ↗</div>
+      </div>
+    </a>
+  </section>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+  <!-- Apps -->
+  <section aria-labelledby="apps-heading" class="w-full">
+    <h2
+      id="apps-heading"
+      class="text-xs uppercase tracking-widest font-bold mb-6 font-mono text-brand"
+    >
+      Apps I've made
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       {
-        projects.map((project) => (
+        apps.map((app) => (
           <a
-            href={`https://${project.domain}`}
+            href={`https://${app.domain}`}
             target="_blank"
             rel="noopener noreferrer"
-            class:list={['block group h-full', project.wide && 'md:col-span-2']}
+            class="block group h-full"
           >
-            <div class="tech-card rounded-lg p-6 h-full flex flex-col bg-surface border border-brand/20 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/20">
-              <Icon name={project.icon} class="w-8 h-8 mb-4 text-brand" />
-              <h3 class="text-lg font-bold mb-2 group-hover:underline text-text-primary">
-                {project.name}
-              </h3>
-              <p class="text-sm mb-4 text-text-secondary flex-grow">
-                {project.description}
-              </p>
-              <div class="font-mono text-xs text-brand mt-auto">
-                {project.domain} ↗
+            <div class="tech-card rounded-lg p-6 h-full flex bg-surface border border-brand/20 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/20 gap-4">
+              <Icon name={app.icon} class="w-8 h-8 shrink-0 text-brand" />
+              <div class="flex flex-col">
+                <h3 class="text-lg font-bold mb-2 group-hover:underline text-text-primary">
+                  {app.name}
+                </h3>
+                <p class="text-sm mb-4 text-text-secondary flex-grow">
+                  {app.description}
+                </p>
+                <div class="font-mono text-xs text-brand">{app.domain} ↗</div>
               </div>
             </div>
           </a>
         ))
       }
     </div>
-
-    <div
-      class="text-sm text-text-secondary font-mono border-l-2 border-brand/50 pl-4 py-3 bg-surface-alt/50 rounded-r"
-    >
-      &gt; npm run build<br />
-      &gt; Building side-projects (5/42)...<br />
-      &gt; Wait, who wrote this legacy spaghetti code?<br />
-      <span class="text-brand inline-block mt-2 animate-pulse"
-        >_ Building in progress. Check back soon.</span
-      >
-    </div>
   </section>
 
-  <!-- Transmissions / Blog -->
-  <section aria-labelledby="blog-heading" class="w-full">
-    <div class="flex items-center justify-between mb-6">
+  <!-- Notes -->
+  <section aria-labelledby="notes-heading" class="w-full">
+    <div class="flex items-center justify-between mb-2">
       <h2
-        id="blog-heading"
+        id="notes-heading"
         class="text-xs uppercase tracking-widest font-bold font-mono text-brand"
       >
-        Transmissions
+        Notes
       </h2>
       <a
         href="/blog"
         class="text-xs font-mono text-text-secondary hover:text-brand transition-colors"
       >
-        View All ↗
+        All notes ↗
       </a>
     </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <ul class="list-none p-0 m-0" role="list">
       {
         posts.map((post) => (
-          <a href={`/blog/${post.slug}`} class="block group h-full">
-            <div class="tech-card rounded-lg p-6 h-full flex flex-col bg-surface border border-brand/20 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/20">
+          <li>
+            <a
+              href={`/blog/${post.slug}`}
+              class="group flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6 py-3"
+            >
+              <span class="font-bold text-text-primary group-hover:underline">
+                {post.data.title}
+              </span>
               <time
                 datetime={post.data.pubDate.toISOString()}
-                class="text-xs font-mono text-text-secondary mb-2 block"
+                class="text-xs font-mono text-text-secondary shrink-0"
               >
                 {post.data.pubDate.toLocaleDateString('en-GB', {
                   year: 'numeric',
-                  month: 'numeric',
+                  month: 'long',
                   day: 'numeric',
                 })}
               </time>
-              <h3 class="text-lg font-bold mb-2 group-hover:underline text-text-primary line-clamp-2">
-                {post.data.title}
-              </h3>
-              <p class="text-sm mb-4 text-text-secondary flex-grow line-clamp-3">
-                {post.data.description}
-              </p>
-              <ul
-                class="flex gap-2 font-mono text-xs flex-wrap text-brand list-none p-0 m-0"
-                role="list"
-              >
-                {post.data.tags.slice(0, 3).map((tag: string) => (
-                  <li>{tag}</li>
-                ))}
-              </ul>
-            </div>
-          </a>
+            </a>
+          </li>
         ))
       }
-    </div>
+    </ul>
   </section>
 
   <JumpGame />
