@@ -14,8 +14,8 @@ export interface Props {
 const { title, description, image, canonicalURL, isHomepage = false, article } = Astro.props as Props
 const fullTitle =
   title === 'Home'
-    ? 'Sami Bashraheel | Full-Stack Web Developer'
-    : `${title} | Sami Bashraheel`
+    ? 'Sami | sami.codes'
+    : `${title} | Sami`
 
 const absoluteImage = new URL(image, Astro.site || 'https://sami.codes').href
 const ogType = article ? 'article' : 'website'
@@ -52,7 +52,7 @@ const ogType = article ? 'article' : 'website'
 <meta property="twitter:title" content={fullTitle} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={absoluteImage} />
-<meta property="twitter:site" content="@made_by_sami" />
+<meta property="twitter:site" content="@samidotcodes" />
 
 <!-- Structured Data: Person (JSON-LD) — homepage only -->
 {
@@ -62,12 +62,18 @@ const ogType = article ? 'article' : 'website'
       set:html={JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'Person',
-        name: 'Sami Bashraheel',
+        name: 'Sami',
         url: 'https://sami.codes',
-        jobTitle: 'Full-Stack Web Developer',
+        worksFor: {
+          '@type': 'Organization',
+          name: 'Noor Labs',
+          url: 'https://noorlabs.com',
+        },
         sameAs: [
           'https://github.com/sami',
-          'https://x.com/made_by_sami',
+          'https://x.com/samidotcodes',
+          'https://www.instagram.com/samidotcodes',
+          'https://www.tiktok.com/@sami.codes',
           'https://dev.to/sami',
         ],
       })}
@@ -90,12 +96,12 @@ const ogType = article ? 'article' : 'website'
         datePublished: article.publishedTime,
         author: {
           '@type': 'Person',
-          name: 'Sami Bashraheel',
+          name: 'Sami',
           url: 'https://sami.codes',
         },
         publisher: {
           '@type': 'Person',
-          name: 'Sami Bashraheel',
+          name: 'Sami',
           url: 'https://sami.codes',
         },
         keywords: article.tags,

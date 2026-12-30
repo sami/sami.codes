@@ -6,7 +6,7 @@ export async function GET(context: APIContext) {
   const posts = await getCollection('blog')
 
   return rss({
-    title: 'Sami Bashraheel — Blog',
+    title: 'Sami | Blog',
     description: 'Writing about web development, AI, and building in public.',
     site: context.site!,
     items: posts

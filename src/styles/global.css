@@ -1,6 +1,7 @@
 /* Self-hosted fonts via @fontsource (Latin-only, used weights) */
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-700.css';
+@import '@fontsource/inter/latin-800.css';
 @import '@fontsource/fira-code/latin-400.css';
 @import '@fontsource/fira-code/latin-700.css';
 
@@ -246,12 +247,19 @@ body {
 }
 
 /* --- LOGO STYLES --- */
-.logo-bracket {
-  fill: var(--color-brand);
-  transition: fill 0.5s;
+.logo {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
 }
 
-.logo-name {
-  fill: var(--color-text-primary);
-  transition: fill 0.5s;
+.logo-dot {
+  display: inline-block;
+  width: 0.24em;
+  height: 0.24em;
+  margin: 0 0.08em 0 0.1em;
+  border-radius: 50%;
+  background: var(--color-brand);
 }
