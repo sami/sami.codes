@@ -7,7 +7,7 @@ export async function GET(context: APIContext) {
 
   return rss({
     title: 'Sami | Blog',
-    description: 'Writing about web development, AI, and building in public.',
+    description: 'Writing about web development and building in public.',
     site: context.site!,
     items: posts
       .filter((post) => !post.data.draft)
