@@ -3,29 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import Hero from '../components/Hero.astro'
 import SocialLinks from '../components/SocialLinks.astro'
 import JumpGame from '../components/JumpGame.astro'
-
-const apps = [
-  {
-    name: 'Ramadan Checklist',
-    description: 'Plan your Ramadan day by day, on your phone or on paper. Free.',
-    domain: 'ramadanchecklist.com',
-    logo: '/logos/ramadan-checklist.png',
-  },
-  {
-    name: 'Driving Test Hero',
-    description:
-      'Learning to drive? Practise your theory, see test routes and swap your test date.',
-    domain: 'drivingtesthero.co.uk',
-    logo: '/logos/driving-test-hero.png',
-  },
-  {
-    name: 'Alif Treehouse',
-    description:
-      'Help your child learn Arabic at home, starting with the alphabet.',
-    domain: 'aliftreehouse.com',
-    logo: '/logos/alif-treehouse.png',
-  },
-]
 ---
 
 <BaseLayout title="Home" isHomepage>
@@ -72,44 +49,43 @@ const apps = [
     </a>
   </section>
 
-  <!-- Apps -->
+  <!-- Ramadan Checklist -->
   <section aria-labelledby="apps-heading" class="w-full">
     <h2
       id="apps-heading"
       class="text-xs uppercase tracking-widest font-bold mb-6 font-mono text-brand"
     >
-      Things I've made
+      Getting ready for Ramadan?
     </h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      {
-        apps.map((app) => (
-          <a
-            href={`https://${app.domain}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="block group h-full"
+    <a
+      href="https://ramadanchecklist.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="block group"
+    >
+      <div
+        class="tech-card rounded-lg p-6 h-full flex bg-surface border border-brand/20 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/20 flex-col sm:flex-row gap-6 sm:items-center"
+      >
+        <img
+          src="/logos/ramadan-checklist.png"
+          alt=""
+          width="64"
+          height="64"
+          class="w-16 h-16 shrink-0 rounded-2xl"
+        />
+        <div class="flex-grow">
+          <h3
+            class="text-2xl font-bold mb-2 group-hover:underline text-text-primary"
           >
-            <div class="tech-card rounded-lg p-6 h-full flex flex-col bg-surface border border-brand/20 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand/20">
-              <img
-                src={app.logo}
-                alt=""
-                width="56"
-                height="56"
-                loading="lazy"
-                class="w-14 h-14 mb-4 rounded-xl"
-              />
-              <h3 class="text-lg font-bold mb-2 group-hover:underline text-text-primary">
-                {app.name}
-              </h3>
-              <p class="text-sm mb-4 text-text-secondary flex-grow">
-                {app.description}
-              </p>
-              <div class="font-mono text-xs text-brand">{app.domain} ↗</div>
-            </div>
-          </a>
-        ))
-      }
-    </div>
+            Ramadan Checklist
+          </h3>
+          <p class="text-text-secondary">
+            Plan your Ramadan day by day, on your phone or on paper. Free.
+          </p>
+        </div>
+        <div class="font-mono text-xs text-brand shrink-0">ramadanchecklist.com ↗</div>
+      </div>
+    </a>
     <div class="mt-8 flex items-center gap-4">
       <img
         src="/logos/tamamdone.svg"
@@ -120,7 +96,7 @@ const apps = [
         class="w-10 h-10 shrink-0 rounded-lg"
       />
     <p class="text-text-secondary">
-      Next is <strong class="text-text-primary">TamamDone</strong>, a planner
+      Next I'm making <strong class="text-text-primary">TamamDone</strong>, a planner
       that fits your day around the five prayers. <a
         href="https://tamamdone.com"
         target="_blank"
