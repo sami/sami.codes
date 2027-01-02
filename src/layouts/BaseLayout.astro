@@ -11,6 +11,8 @@ interface Props {
   image?: string
   canonicalURL?: string
   isHomepage?: boolean
+  /** Slim page for a game: no site header, tighter spacing. */
+  compact?: boolean
   article?: {
     publishedTime: string
     tags: string[]
@@ -23,6 +25,7 @@ const {
   image = '/og-image.jpg',
   canonicalURL = Astro.url.href,
   isHomepage = false,
+  compact = false,
   article,
 } = Astro.props
 ---
@@ -68,6 +71,8 @@ const {
       })()
     </script>
 
+    <slot name="head" />
+
     <!-- Google Analytics -->
     {
       import.meta.env.PUBLIC_GA_ID && (
@@ -104,13 +109,19 @@ const {
 
   </head>
   <body
-    class="font-sans antialiased flex flex-col min-h-screen px-6 md:px-12 max-w-4xl mx-auto"
+    class:list={[
+      'font-sans antialiased flex flex-col min-h-screen max-w-4xl mx-auto',
+      compact ? 'px-4 md:px-12' : 'px-6 md:px-12',
+    ]}
   >
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <Header />
+    {!compact && <Header />}
     <main
       id="main-content"
-      class="flex-grow flex flex-col py-10 space-y-12 w-full"
+      class:list={[
+        'flex-grow flex flex-col w-full',
+        compact ? 'pt-3 pb-6' : 'py-10 space-y-12',
+      ]}
     >
       <slot />
     </main>

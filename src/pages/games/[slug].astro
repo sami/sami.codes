@@ -1,0 +1,409 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import ThemeToggle from '../../components/ThemeToggle.astro'
+import { Icon } from 'astro-icon/components'
+import { GAMES, type Info } from '../../games/list.ts'
+
+export function getStaticPaths() {
+  return GAMES.map((game) => ({ params: { slug: game.slug }, props: { game } }))
+}
+const { game } = Astro.props as { game: Info }
+---
+
+<BaseLayout
+  title={game.name}
+  description={`${game.blurb} 99 levels, free, and it works without internet.`}
+  compact
+>
+  <link slot="head" rel="manifest" href="/games/manifest.webmanifest" />
+  <div class="game" data-slug={game.slug}>
+    <nav class="bar" aria-label="Games">
+      <a href="/games/" class="back">
+        <Icon name="tabler:chevron-left" size={20} aria-hidden="true" />
+        All games
+      </a>
+      <ThemeToggle />
+    </nav>
+    <div class="bar">
+      <h1>{game.name}</h1>
+      <button id="level" type="button" class="level" aria-haspopup="dialog"
+        >Level 1</button
+      >
+    </div>
+    <div class="hud">
+      <span id="hud-left"></span>
+      <span id="hud-right"></span>
+    </div>
+    <div class="stage">
+      <canvas
+        id="board"
+        tabindex="0"
+        role="application"
+        aria-label={`${game.name} board. ${game.keys}`}></canvas>
+      <div id="panel" hidden></div>
+    </div>
+    <div class="tools">
+      <button id="undo" type="button" hidden>
+        <Icon name="tabler:arrow-back-up" size={20} aria-hidden="true" />
+        <span>Undo</span>
+      </button>
+      <button id="restart" type="button">
+        <Icon name="tabler:refresh" size={20} aria-hidden="true" />
+        <span>Restart</span>
+      </button>
+      <button id="how" type="button">
+        <Icon name="tabler:help" size={20} aria-hidden="true" />
+        <span>How to play</span>
+      </button>
+      <button id="sound" type="button" aria-pressed="true">
+        <Icon name="tabler:volume" size={20} aria-hidden="true" />
+        <span>Sound on</span>
+      </button>
+    </div>
+    <p id="say" class="sr-only" aria-live="polite"></p>
+    <script
+      is:inline
+      type="application/json"
+      id="how-text"
+      set:html={JSON.stringify({
+        name: game.name,
+        how: game.how,
+        keys: game.keys,
+      })}
+    />
+  </div>
+
+  <dialog id="picker" aria-labelledby="picker-title">
+    <div class="picker-top">
+      <h2 id="picker-title">Choose a level</h2>
+      <button id="picker-close" type="button" aria-label="Close">
+        <Icon name="tabler:x" size={22} aria-hidden="true" />
+      </button>
+    </div>
+    <p id="picker-note"></p>
+    <div id="picker-grid"></div>
+  </dialog>
+</BaseLayout>
+
+<style is:global>
+  .game {
+    /* Leaves room for the bars, so the whole board fits on the screen. */
+    --w: min(100%, max(260px, calc((100svh - 232px) * 400 / 520)));
+    width: var(--w);
+    margin-inline: auto;
+    color: var(--color-text-primary);
+  }
+  .game .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 44px;
+  }
+  .game .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 44px;
+    margin-left: -0.35rem;
+    padding-right: 0.5rem;
+    color: var(--color-text-secondary);
+  }
+  .game .back:hover {
+    color: var(--color-text-primary);
+  }
+  .game .theme-toggle {
+    min-width: 116px;
+    padding-inline: 0.75rem;
+    white-space: nowrap;
+  }
+  .game h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .game .level {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    background: var(--cta-bg);
+    color: var(--cta-text);
+    font-weight: 700;
+  }
+  .game .level:hover {
+    filter: brightness(1.12);
+  }
+  .game .hud {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0.1rem 0.5rem;
+    min-height: 2.1rem;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--hud, var(--color-text-primary));
+  }
+  .game .stage {
+    position: relative;
+    aspect-ratio: 400 / 520;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--color-surface-alt);
+    box-shadow: 0 0 0 1px
+      color-mix(in srgb, var(--color-brand) 24%, transparent);
+  }
+  .game .stage:has(canvas:focus-visible) {
+    box-shadow: 0 0 0 3px var(--color-brand);
+  }
+  .game canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    outline: none;
+  }
+  .game .tools {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-top: 0.6rem;
+  }
+  .game .tools button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0 0.6rem;
+    border-radius: 14px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: var(--color-text-secondary);
+  }
+  .game .tools button[hidden] {
+    display: none;
+  }
+  .game .tools button:hover {
+    background: var(--color-surface-alt);
+    color: var(--color-text-primary);
+  }
+  .game .tools button:active,
+  .game .level:active,
+  #panel button:active {
+    transform: scale(0.96);
+  }
+  @media (max-width: 460px) {
+    .game .tools button {
+      flex: 1;
+      flex-direction: column;
+      gap: 0.15rem;
+      padding: 0.3rem 0;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Result and how-to panel. Its own colours, so it reads on every theme. */
+  #panel {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background: rgb(10 14 24 / 0.5);
+  }
+  #panel[hidden] {
+    display: none;
+  }
+  #panel .sheet {
+    width: 100%;
+    max-width: 300px;
+    padding: 1.5rem 1.4rem 1.4rem;
+    border-radius: 26px;
+    background: #fff;
+    color: #1c2733;
+    text-align: center;
+    animation: rise 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(18px) scale(0.96);
+      opacity: 0;
+    }
+  }
+  #panel h2 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  #panel .body p {
+    margin-top: 0.6rem;
+    line-height: 1.45;
+    color: #46535f;
+  }
+  #panel .keys {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #panel .body .keys {
+      display: block;
+      font-size: 0.875rem;
+    }
+  }
+  #panel .acts {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 1.2rem;
+  }
+  #panel button {
+    min-height: 48px;
+    border-radius: 16px;
+    font-weight: 700;
+  }
+  #panel .main {
+    background: #1c2733;
+    color: #fff;
+  }
+  #panel .main:hover {
+    background: #2c3b4a;
+  }
+  #panel .quiet {
+    color: #46535f;
+  }
+  #panel .quiet:hover {
+    background: #eef1f4;
+  }
+  #panel button:focus-visible {
+    outline: 3px solid #2f7df6;
+    outline-offset: 2px;
+  }
+  #panel .stars {
+    display: flex;
+    justify-content: center;
+    gap: 0.3rem;
+    margin-bottom: 0.7rem;
+  }
+  #panel .stars svg {
+    width: 46px;
+    fill: #dfe4e9;
+  }
+  #panel .stars svg.on {
+    fill: #f2b600;
+    animation: pop 0.34s calc(var(--i) * 0.1s) backwards
+      cubic-bezier(0.2, 0.9, 0.3, 1.6);
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.2);
+      opacity: 0;
+    }
+  }
+
+  #picker {
+    width: min(440px, calc(100vw - 2rem));
+    max-height: min(640px, calc(100svh - 2rem));
+    margin: auto;
+    padding: 1.25rem;
+    border-radius: 28px;
+    background: #fff;
+    color: #1c2733;
+  }
+  #picker[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #picker::backdrop {
+    background: rgb(10 14 24 / 0.5);
+  }
+  #picker .picker-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #picker h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  #picker-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+  #picker-close:hover {
+    background: #eef1f4;
+  }
+  #picker-note {
+    margin-bottom: 1rem;
+    color: #46535f;
+  }
+  #picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+    gap: 0.45rem;
+    min-height: 0;
+    padding: 3px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #picker-grid button {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    height: 54px;
+    border-radius: 14px;
+    background: #eef1f4;
+    line-height: 1.15;
+  }
+  #picker-grid span {
+    height: 0.8rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+    color: #8a5b00;
+  }
+  #picker-grid .done {
+    background: #ffefbf;
+  }
+  #picker-grid button:not(:disabled):hover {
+    box-shadow: inset 0 0 0 2px #1c2733;
+  }
+  #picker-grid [aria-current] {
+    box-shadow: inset 0 0 0 3px #2f7df6;
+  }
+  #picker-grid button:disabled {
+    background: none;
+    color: #6b7782;
+    font-weight: 400;
+    cursor: not-allowed;
+  }
+  #picker button:focus-visible {
+    outline: 3px solid #2f7df6;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #panel .sheet,
+    #panel .stars svg.on {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import type { Create } from '../../games/lib.ts'
+  import { startGame } from '../../games/shell.ts'
+  import { saveOffline } from '../../games/offline.ts'
+
+  const slug = document.querySelector<HTMLElement>('.game')!.dataset.slug!
+  const plays = import.meta.glob<{ default: Create }>('../../games/play/*.ts')
+  void plays[`../../games/play/${slug}.ts`]().then((m) =>
+    startGame(slug, m.default)
+  )
+  void saveOffline()
+</script>
