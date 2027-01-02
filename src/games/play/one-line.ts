@@ -108,6 +108,12 @@ export default function create(level: number, api: Api) {
     undo() {
       if (line.length > 1) go(line[line.length - 2])
     },
+    save: () => ({ line, undone }),
+    load(s: any) {
+      line.splice(0, line.length, ...s.line)
+      undone = s.undone
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const s = L.s

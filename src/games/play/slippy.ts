@@ -116,6 +116,17 @@ export default function create(level: number, api: Api) {
         go(q)
       }
     },
+    save: () => ({ me: S.me, left, moves, look, past: past.slice(-60) }),
+    load(s: any) {
+      S.me = s.me
+      x = S.me % w
+      y = Math.floor(S.me / w)
+      left = s.left
+      moves = s.moves
+      look = s.look
+      past.push(...s.past)
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const s = L.s

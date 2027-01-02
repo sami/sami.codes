@@ -274,6 +274,29 @@ export default function create(level: number, api: Api) {
         }
       }
     },
+    save: () => ({
+      grid,
+      drop,
+      missed,
+      shots,
+      now,
+      next,
+      fly,
+      angle,
+      luck: r.at(),
+    }),
+    load(s: any) {
+      grid.splice(0, grid.length, ...s.grid)
+      drop = s.drop
+      missed = s.missed
+      shots = s.shots
+      now = s.now
+      next = s.next
+      fly = s.fly
+      angle = s.angle
+      r.go(s.luck)
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const ball = (x: number, y: number, c: number, s = R - 0.6) => {

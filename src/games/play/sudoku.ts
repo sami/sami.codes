@@ -111,6 +111,23 @@ export default function create(level: number, api: Api) {
         if (k >= 1 && k <= n) put(k)
       } else if (p.y > 462 && p.x > 130 && p.x < 270) toggle()
     },
+    save: () => ({
+      val,
+      notes: notes.map((n) => [...n]),
+      life,
+      sel,
+      pencil,
+      past: past.slice(-60),
+    }),
+    load(s: any) {
+      s.val.forEach((v: number, i: number) => (val[i] = v))
+      s.notes.forEach((v: number[], i: number) => (notes[i] = new Set(v)))
+      past.push(...s.past)
+      life = s.life
+      sel = s.sel
+      pencil = s.pencil
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const s = L.s

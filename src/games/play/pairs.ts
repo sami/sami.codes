@@ -98,6 +98,18 @@ export default function create(level: number, api: Api) {
         c.up += (want - c.up) * Math.min(1, dt * 13)
       })
     },
+    save: () => ({
+      gone: cards.map((c) => c.gone),
+      tries,
+      open: open.length === 1 ? open : [],
+    }),
+    load(s: any) {
+      s.gone.forEach((v: boolean, i: number) => (cards[i].gone = v))
+      tries = s.tries
+      open = s.open
+      peek = 0
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const s = L.s

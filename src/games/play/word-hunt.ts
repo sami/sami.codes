@@ -184,6 +184,19 @@ export default function create(level: number, api: Api) {
         api.win(misses <= 2 ? 3 : misses <= 6 ? 2 : 1)
       }
     },
+    save: () => ({
+      found: words.map((x) => (x.found ? x.cells : null)),
+      misses,
+    }),
+    load(s: any) {
+      s.found.forEach((c: number[] | null, i: number) => {
+        if (!c) return
+        words[i].cells = c
+        words[i].found = true
+      })
+      misses = s.misses
+      status()
+    },
     draw(g: G) {
       const T = api.T
       txt(g, `Find ${words.length} words`, 200, 20, 16, T.ink, 400)

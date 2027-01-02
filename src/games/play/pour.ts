@@ -141,6 +141,17 @@ export default function create(level: number, api: Api) {
       if (fx && (fx.t += dt * 4) >= 1) fx = null
       if (shake.t > 0) shake.t -= dt
     },
+    save: () => ({ tubes, seen, held, moves, past: past.slice(-60) }),
+    load(s: any) {
+      tubes.forEach((_, i) => {
+        tubes[i] = s.tubes[i]
+        seen[i] = s.seen[i]
+      })
+      past.push(...s.past)
+      held = s.held
+      moves = s.moves
+      status()
+    },
     draw(g: G) {
       const T = api.T
       tubes.forEach((t, i) => {

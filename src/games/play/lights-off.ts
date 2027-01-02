@@ -98,6 +98,12 @@ export default function create(level: number, api: Api) {
         (v, i) => (glow[i] += ((v ? 1 : 0) - glow[i]) * Math.min(1, dt * 14))
       )
     },
+    save: () => ({ on, taps }),
+    load(s: any) {
+      s.on.forEach((v: boolean, i: number) => (on[i] = v))
+      taps = s.taps
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const s = L.s

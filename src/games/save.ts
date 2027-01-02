@@ -18,6 +18,37 @@ export function store(slug: string, s: Save) {
     localStorage.setItem(key(slug), JSON.stringify(s))
   } catch {}
 }
+/** The one level of a game that was left part way through. */
+export interface Midway {
+  level: number
+  /** Marks the level as it was at the start, so a changed level is never mixed up with an old save. */
+  from: string
+  state: unknown
+}
+export const midway = {
+  get(slug: string): Midway | null {
+    try {
+      return JSON.parse(localStorage.getItem(`${key(slug)}:midway`) ?? 'null')
+    } catch {
+      return null
+    }
+  },
+  set(slug: string, m: Midway) {
+    try {
+      localStorage.setItem(`${key(slug)}:midway`, JSON.stringify(m))
+    } catch {}
+  },
+  clear(slug: string) {
+    try {
+      localStorage.removeItem(`${key(slug)}:midway`)
+    } catch {}
+  },
+}
+export function stamp(state: unknown) {
+  let h = 0
+  for (const c of JSON.stringify(state)) h = (h * 31 + c.charCodeAt(0)) | 0
+  return h.toString(36)
+}
 export const finished = (s: Save) => Object.keys(s.stars).length
 /** You can always skip a few levels past the furthest one you've finished. */
 export const AHEAD = 3

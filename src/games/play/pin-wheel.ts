@@ -110,6 +110,16 @@ export default function create(level: number, api: Api) {
       }
       status()
     },
+    save: () => ({ pins, left, life, turn, time, fly }),
+    load(s: any) {
+      pins.splice(0, pins.length, ...s.pins)
+      left = s.left
+      life = s.life
+      turn = s.turn
+      time = s.time
+      fly = s.fly
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const sx = hurt > 0 ? Math.sin(hurt * 60) * 5 : 0
