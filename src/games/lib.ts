@@ -36,6 +36,10 @@ export interface Game {
   /** Fixed step, in seconds. */
   update?(dt: number): void
   draw(g: G): void
+  /** Everything needed to carry on later, as plain data. */
+  save(): unknown
+  /** Puts a fresh copy of the same level back to how it was saved. */
+  load(s: any): void
   down?(p: Pt): void
   move?(p: Pt): void
   up?(p: Pt): void
@@ -79,7 +83,8 @@ export function rng(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
   r()
-  return r
+  /** Where the sequence has got to, so a saved level carries on with the same one. */
+  return Object.assign(r, { at: () => a, go: (to: number) => void (a = to) })
 }
 export const int = (r: () => number, a: number, b: number) =>
   a + Math.floor(r() * (b - a + 1))

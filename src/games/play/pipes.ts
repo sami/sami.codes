@@ -122,6 +122,12 @@ export default function create(level: number, api: Api) {
       for (let i = 0; i < n; i++)
         if (spin[i] > 0) spin[i] = Math.max(0, spin[i] - dt * 7)
     },
+    save: () => ({ now, taps }),
+    load(s: any) {
+      s.now.forEach((m: number, i: number) => (now[i] = m))
+      taps = s.taps
+      flow()
+    },
     draw(g: G) {
       const T = api.T
       const s = L.s

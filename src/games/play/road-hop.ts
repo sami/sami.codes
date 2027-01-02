@@ -197,6 +197,17 @@ export default function create(level: number, api: Api) {
       if (hop > 0.5 && !safe(row, x, time))
         ouch(l.kind === 'river' ? 'wet' : 'car')
     },
+    save: () => ({ x, row, time, life, home, gone, look }),
+    load(s: any) {
+      x = fx = s.x
+      row = fy = s.row
+      time = s.time
+      life = s.life
+      home = s.home
+      gone = s.gone
+      look = s.look
+      status()
+    },
     draw(g: G) {
       lanes.forEach((l, q) => {
         const y = top + q * sy

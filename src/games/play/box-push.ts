@@ -53,6 +53,21 @@ export default function create(level: number, api: Api) {
     update(dt: number) {
       slide.t = Math.min(1, slide.t + dt * 9)
     },
+    save: () => ({
+      boxes: S.boxes,
+      me: S.me,
+      pushes,
+      look,
+      past: past.slice(-80),
+    }),
+    load(s: any) {
+      S.boxes = s.boxes
+      S.me = s.me
+      pushes = s.pushes
+      look = s.look
+      past.push(...s.past)
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const s = L.s

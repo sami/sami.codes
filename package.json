@@ -7,7 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check:games": "node scripts/games/check-levels.ts"
+    "check:games": "node scripts/games/check-levels.ts && node scripts/games/check-levels.ts --leave"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.13",

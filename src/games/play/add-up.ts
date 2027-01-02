@@ -100,6 +100,28 @@ export default function create(level: number, api: Api) {
         api.lose(`Time’s up, with ${many(live().length, 'tile')} left.`)
       }
     },
+    save: () => ({
+      gone: tiles.map((t) => t.gone),
+      on: tiles.map((t) => t.on),
+      time,
+      started,
+      target,
+      answer,
+      luck: r.at(),
+    }),
+    load(s: any) {
+      tiles.forEach((t, i) => {
+        t.gone = s.gone[i]
+        t.on = s.on[i]
+      })
+      time = s.time
+      started = s.started
+      target = s.target
+      answer = s.answer
+      r.go(s.luck)
+      api.say(`Make ${target}`)
+      status()
+    },
     draw(g: G) {
       const T = api.T
       txt(g, 'Make', 200, 24, 16, T.ink, 400)

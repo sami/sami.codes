@@ -95,6 +95,17 @@ export default function create(level: number, api: Api) {
     update(dt: number) {
       if (out >= 0 && out < 1.5) out += dt * 2
     },
+    save: () => ({
+      cars: cars.map((k) => ({ ...k, off: 0 })),
+      moves,
+      past: past.slice(-60),
+    }),
+    load(s: any) {
+      s.cars.forEach((k: Car, i: number) => Object.assign(cars[i], k))
+      past.push(...s.past)
+      moves = s.moves
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const s = L.s

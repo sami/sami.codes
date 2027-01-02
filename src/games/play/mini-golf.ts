@@ -225,6 +225,17 @@ export default function create(level: number, api: Api) {
         } else if (e === 'stop' || life > 14) rest()
       }
     },
+    save: () => ({ ball, from, shots, rolling, life, splash }),
+    load(s: any) {
+      Object.assign(ball, s.ball)
+      from = s.from
+      shots = s.shots
+      rolling = s.rolling
+      life = s.life
+      splash = s.splash
+      angle = Math.atan2(k.cup[1] - ball.y, k.cup[0] - ball.x)
+      status()
+    },
     draw(g: G) {
       rr(g, 1, 1, W - 2, H - 2, 24, '#8A5A3B')
       g.save()

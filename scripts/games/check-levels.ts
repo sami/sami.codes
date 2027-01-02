@@ -1,6 +1,8 @@
 // Plays all 99 levels of every game with a simple bot and fails if any can't be won.
 //   node scripts/games/check-levels.ts            all of them
 //   node scripts/games/check-levels.ts snake pour  just those
+//   node scripts/games/check-levels.ts --leave    the same, but the bot keeps leaving each level
+//                                                 part way through and coming back to the save
 import { GAMES } from '../../src/games/list.ts'
 import type { Api, Dir, Game, Pt } from '../../src/games/lib.ts'
 import { solveMines } from './make-levels.ts'
@@ -38,6 +40,7 @@ interface Run {
   tap(p: Pt): void
   drag(ps: Pt[]): void
 }
+const LEAVE = process.argv.includes('--leave')
 async function start(slug: string, level: number): Promise<Run> {
   const make = (await import(`../../src/games/play/${slug}.ts`)).default
   const run = { won: 0, lost: '' } as Run
@@ -50,18 +53,42 @@ async function start(slug: string, level: number): Promise<Run> {
     sfx() {},
     burst() {},
   }
-  const g: Game = (run.g = make(level, api))
+  let g: Game = make(level, api)
+  /** Leaves and comes back: a new copy of the level, filled in from what was saved. */
+  const leave = () => {
+    if (!LEAVE || run.won || run.lost) return
+    const kept = JSON.stringify(g.save(), (k, v) => {
+      if (v === undefined || (typeof v === 'number' && !Number.isFinite(v)))
+        throw new Error(`${k} can't be saved as ${v}`)
+      return v
+    })
+    g = make(level, api)
+    g.load(JSON.parse(kept))
+    g.draw(pen)
+    if (JSON.stringify(g.save()) !== kept)
+      throw new Error('came back different')
+  }
+  let looks = 0
+  let ticks = 0
+  Object.defineProperty(run, 'g', {
+    get: () => (++looks % 23 || leave(), g),
+  })
   run.step = (s = DT) => {
-    for (let t = 0; t < s - 1e-9; t += DT) g.update?.(DT)
+    for (let t = 0; t < s - 1e-9; t += DT) {
+      g.update?.(DT)
+      if (++ticks % 97 === 0) leave()
+    }
   }
   run.tap = (p) => {
     g.down?.(p)
     g.up?.(p)
+    leave()
   }
   run.drag = (ps) => {
     g.down?.(ps[0])
     ps.slice(1).forEach((p) => g.move?.(p))
     g.up?.(ps[ps.length - 1])
+    leave()
   }
   g.draw(pen)
   return run
@@ -190,7 +217,7 @@ const bots: Record<string, (r: Run, level: number) => void | Promise<void>> = {
       (s) => s[0] === 4
     )!
     for (const [i, d] of plan as number[][]) {
-      const k = cars[i]
+      const k = r.g.cars[i]
       const s = r.g.spots()
       const a = s[k.r * 6 + k.c]
       const step = s[1].x - s[0].x
@@ -238,7 +265,7 @@ const bots: Record<string, (r: Run, level: number) => void | Promise<void>> = {
       (s) => s.b.every((b) => S.mark[b])
     )!
     for (const [b, d] of plan as [number, Dir][]) {
-      const reg = walk(S.boxes, S.me)
+      const reg = walk(r.g.S.boxes, r.g.S.me)
       const steps: Dir[] = [d]
       for (let p = reg.get(b - D[d]); p; p = reg.get(p[0])) steps.unshift(p[1])
       steps.forEach((x) => r.g.dir(x))
@@ -314,10 +341,11 @@ const bots: Record<string, (r: Run, level: number) => void | Promise<void>> = {
   },
   pairs(r) {
     // Perfect memory, but no peeking at cards it hasn't turned over.
-    const c = r.g.cards
+    let c = r.g.cards
     const seen = new Map<number, number>()
     const fresh = c.map((_: unknown, i: number) => i)
     while (!r.won && !r.lost) {
+      c = r.g.cards
       const known = [...seen].find(
         ([i, f]) =>
           !c[i].gone &&
@@ -403,9 +431,14 @@ const bots: Record<string, (r: Run, level: number) => void | Promise<void>> = {
         )
         go = opts.sort((a, b) => room(b.n, block) - room(a.n, block))[0]?.d
       }
-      if (go) r.g.dir(go)
+      // Boxed in. It only moves again after coming back if it's given a direction.
+      r.g.dir(go ?? r.g.save().way)
       const head = body[0]
-      for (let k = 0; k < 60 && r.g.body[0] === head && !r.won && !r.lost; k++)
+      for (
+        let k = 0;
+        k < 60 && r.g.body[0] === head && r.g.going && !r.won && !r.lost;
+        k++
+      )
         r.step()
     }
   },
@@ -448,7 +481,7 @@ const bots: Record<string, (r: Run, level: number) => void | Promise<void>> = {
       if (b.s > a.s) g.swap()
       g.setAngle(b.s > a.s ? b.a : a.a)
       g.fire()
-      for (let k = 0; k < 900 && g.busy(); k++) r.step()
+      for (let k = 0; k < 900 && r.g.busy(); k++) r.step()
     }
   },
   'road-hop'(r) {
@@ -509,7 +542,7 @@ const bots: Record<string, (r: Run, level: number) => void | Promise<void>> = {
   },
 }
 
-const ask = process.argv.slice(2)
+const ask = process.argv.slice(2).filter((a) => a !== '--leave')
 let bad = 0
 for (const { slug } of GAMES.filter(
   (g) => !ask.length || ask.includes(g.slug)

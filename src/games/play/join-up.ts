@@ -119,6 +119,12 @@ export default function create(level: number, api: Api) {
       done = true
       api.win(goes <= ends.length + 2 ? 3 : goes <= ends.length * 2.5 ? 2 : 1)
     },
+    save: () => ({ lines, goes }),
+    load(s: any) {
+      lines.splice(0, lines.length, ...s.lines)
+      goes = s.goes
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const s = L.s

@@ -220,6 +220,31 @@ export default function create(level: number, api: Api) {
         status()
       }
     },
+    save: () => ({
+      hp: bricks.map((b) => b.hp),
+      life,
+      bat,
+      wide,
+      slow,
+      held,
+      balls,
+      drops,
+      quiet,
+      luck: r.at(),
+    }),
+    load(s: any) {
+      s.hp.forEach((v: number, i: number) => (bricks[i].hp = v))
+      life = s.life
+      bat = aim = s.bat
+      wide = s.wide
+      slow = s.slow
+      held = s.held
+      balls = s.balls
+      drops = s.drops
+      quiet = s.quiet
+      r.go(s.luck)
+      status()
+    },
     draw(g: G) {
       const T = api.T
       for (const b of bricks) {

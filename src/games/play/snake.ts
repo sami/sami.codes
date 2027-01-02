@@ -176,6 +176,29 @@ export default function create(level: number, api: Api) {
       if (grow > 0) grow--
       else body.pop()
     },
+    save: () => ({
+      body,
+      way,
+      clock,
+      eaten,
+      grow,
+      life,
+      apple,
+      luck: r.at(),
+    }),
+    load(s: any) {
+      // It waits for the first swipe, so nobody comes back to a crash.
+      body = s.body
+      way = s.way
+      turns = []
+      clock = s.clock
+      eaten = s.eaten
+      grow = s.grow
+      life = s.life
+      apple = s.apple
+      r.go(s.luck)
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const s = L.s

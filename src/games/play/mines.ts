@@ -145,6 +145,14 @@ export default function create(level: number, api: Api) {
       else dig(hold.i)
       hold = null
     },
+    save: () => ({ open, flag, life, flags }),
+    load(s: any) {
+      s.open.forEach((v: boolean, i: number) => (open[i] = v))
+      s.flag.forEach((v: boolean, i: number) => (flag[i] = v))
+      life = s.life
+      flags = s.flags
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const s = L.s

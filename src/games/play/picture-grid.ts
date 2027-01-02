@@ -141,6 +141,13 @@ export default function create(level: number, api: Api) {
       paint = 0
     },
     alt: toggle,
+    save: () => ({ state, life, cross }),
+    load(s: any) {
+      s.state.forEach((v: number, i: number) => (state[i] = v))
+      life = s.life
+      cross = s.cross
+      status()
+    },
     draw(g: G) {
       const T = api.T
       const won = done && life > 0

@@ -8,7 +8,7 @@ import {
   H,
   W,
 } from './lib.ts'
-import { AHEAD, load, sound, store, unlocked } from './save.ts'
+import { AHEAD, load, midway, sound, stamp, store, unlocked } from './save.ts'
 import { play } from './sound.ts'
 import { onTheme, readTheme } from './theme.ts'
 
@@ -54,6 +54,11 @@ export async function startGame(slug: string, create: Create) {
   let run = 0
   let cursor: Pt | null = null
   let holding = false
+  /** What the level looks like before anyone has played it. */
+  let from = ''
+  let touched = false
+  let over = false
+  let kept = 0
   let bits: {
     x: number
     y: number
@@ -78,8 +83,11 @@ export async function startGame(slug: string, create: Create) {
     bits = []
     holding = false
     state = 'play'
+    touched = over = false
     after = null
     const end = (show: () => void, wait: number) => {
+      over = true
+      forget()
       state = 'ending'
       ending = wait
       after = show
@@ -123,12 +131,45 @@ export async function startGame(slug: string, create: Create) {
       },
     }
     game = create(level, api)
+    from = stamp(game.save())
+    const left = midway.get(slug)
+    let back = false
+    if (left?.level === level && left.from === from) {
+      try {
+        game.load(left.state)
+        back = touched = true
+      } catch {
+        midway.clear(slug)
+        game = create(level, api)
+      }
+    }
     $('level').textContent = `Level ${level}`
     $('undo').hidden = !game.undo
     hidePanel()
     history.replaceState(null, '', `#${level}`)
     if (cursor) cursor = game.spots?.()[0] ?? null
     wake()
+    // A game that keeps moving waits until they're ready.
+    if (back && live) showBack()
+  }
+
+  // ---------- half-finished levels ----------
+  /** Keeps one half-finished level for each game, so it can be picked up later. */
+  function keep() {
+    kept = performance.now()
+    // Part way through a drag isn't a real position yet, except where a finger steers.
+    if (!touched || over || (!live && (finger >= 0 || holding))) return
+    const now = game.save()
+    if (stamp(now) === from) forget()
+    else midway.set(slug, { level, from, state: now })
+  }
+  function forget() {
+    if (midway.get(slug)?.level === level) midway.clear(slug)
+  }
+  function again() {
+    over = true
+    forget()
+    open(level)
   }
 
   // ---------- panels ----------
@@ -226,7 +267,29 @@ export async function startGame(slug: string, create: Create) {
     )
   }
 
+  function showBack() {
+    showPanel(
+      'You were part way through',
+      `<p>Level ${level} is just as you left it.</p>`,
+      [
+        [
+          'Carry on',
+          () => {
+            state = 'play'
+            hidePanel()
+            wake()
+          },
+        ],
+        ['Start again', again],
+      ],
+      '',
+      true
+    )
+  }
+
   function openPicker() {
+    keep()
+    const half = midway.get(slug)?.level
     const max = unlocked(save)
     $('picker-grid').innerHTML = Array.from({ length: 99 }, (_, i) => {
       const n = i + 1
@@ -235,7 +298,7 @@ export async function startGame(slug: string, create: Create) {
       return `<button type="button" data-n="${n}" ${shut ? 'disabled' : ''} ${n === level ? 'aria-current="true"' : ''} class="${s ? 'done' : ''}" aria-label="Level ${n}${s ? `, ${s} stars` : shut ? ', locked' : ''}"><b>${n}</b><span aria-hidden="true">${'★'.repeat(s)}</span></button>`
     }).join('')
     $('picker-note').textContent =
-      `${Object.keys(save.stars).length} of 99 done. You can skip up to ${AHEAD} levels ahead.`
+      `${Object.keys(save.stars).length} of 99 done. You can skip up to ${AHEAD} levels ahead.${half ? ` Level ${half} is half finished.` : ''}`
     picker.showModal()
     picker.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' })
   }
@@ -249,10 +312,14 @@ export async function startGame(slug: string, create: Create) {
   $('picker-close').onclick = () => picker.close()
   $('level').onclick = openPicker
   $('undo').onclick = () => {
-    if (state === 'play') game.undo?.()
+    if (state === 'play') {
+      touched = true
+      game.undo?.()
+      keep()
+    }
     wake()
   }
-  $('restart').onclick = () => open(level)
+  $('restart').onclick = again
   $('how').onclick = () => panel.hidden && showHow(false)
   const showSound = () => {
     $('sound').setAttribute('aria-pressed', String(sound.on))
@@ -306,6 +373,7 @@ export async function startGame(slug: string, create: Create) {
       b.y += b.vy * dt
     }
     bits = bits.filter((b) => b.t > 0)
+    if (now - kept > 1000) keep()
     const k = canvas.width / W
     g.setTransform(k, 0, 0, k, 0, 0)
     g.globalAlpha = 1
@@ -340,10 +408,10 @@ export async function startGame(slug: string, create: Create) {
     )
       frame = requestAnimationFrame(tick)
   }
-  document.addEventListener(
-    'visibilitychange',
-    () => !document.hidden && wake()
+  document.addEventListener('visibilitychange', () =>
+    document.hidden ? keep() : wake()
   )
+  addEventListener('pagehide', keep)
   new ResizeObserver(size).observe(canvas)
   onTheme(() => {
     Object.assign(T, readTheme())
@@ -364,6 +432,7 @@ export async function startGame(slug: string, create: Create) {
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button || finger >= 0 || state !== 'play') return
     finger = e.pointerId
+    touched = true
     cursor = null
     holding = false
     canvas.setPointerCapture(e.pointerId)
@@ -407,6 +476,7 @@ export async function startGame(slug: string, create: Create) {
     if (state !== 'play') return
     if (s && !s.last && e.type === 'pointerup') game.tapped?.()
     game.up?.(at(e))
+    keep()
     wake()
   }
   canvas.addEventListener('pointerup', lift)
@@ -415,7 +485,11 @@ export async function startGame(slug: string, create: Create) {
     e.preventDefault()
     if (state !== 'play') return
     // A long press on a phone also lands here, and the game handles that itself.
-    if (finger < 0) game.altTap?.(at(e))
+    if (finger < 0) {
+      touched = true
+      game.altTap?.(at(e))
+      keep()
+    }
     wake()
   })
 
@@ -457,6 +531,7 @@ export async function startGame(slug: string, create: Create) {
     const onButton = (e.target as HTMLElement).closest?.('button, a')
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
     const d = KEYS[key]
+    touched = true
     if (d) {
       e.preventDefault()
       wake()
